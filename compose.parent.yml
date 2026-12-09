@@ -1,0 +1,8 @@
+services:
+  navidrome:
+    networks: !override
+      - homelab_net
+
+networks:
+  homelab_net:
+    external: true
