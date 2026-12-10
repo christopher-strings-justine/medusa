@@ -1,0 +1,18 @@
+# ==============================================================================
+# medusa (Navidrome) Advanced Configuration
+# ==============================================================================
+# Auto-copied to `advanced.conf` on first run (git-ignored).
+# Uncomment any option below to override installer defaults.
+# ==============================================================================
+
+# Host port and bind IP (0.0.0.0 allows both localhost and home Wi-Fi access).
+# PORT="4533"
+# BIND_IP="0.0.0.0"
+
+# Default library and playlists mount directories.
+# MUSIC_DIR="./music"
+# PLAYLISTS_DIR="./playlists"
+
+# Container UID/GID ownership (defaults to current user).
+# PUID="1000"
+# PGID="1000"

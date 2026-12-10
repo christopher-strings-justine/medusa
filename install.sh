@@ -36,6 +36,14 @@ PUID=""
 PGID=""
 ENABLE_FUNNEL=""
 
+if [[ ! -f "${SCRIPT_DIR}/advanced.conf" && -f "${SCRIPT_DIR}/advanced.conf.example" ]]; then
+  cp "${SCRIPT_DIR}/advanced.conf.example" "${SCRIPT_DIR}/advanced.conf"
+fi
+if [[ -f "${SCRIPT_DIR}/advanced.conf" ]]; then
+  # shellcheck disable=SC1091
+  source "${SCRIPT_DIR}/advanced.conf"
+fi
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --non-interactive)
