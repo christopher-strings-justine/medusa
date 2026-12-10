@@ -107,17 +107,8 @@ if [[ "${NON_INTERACTIVE}" -eq 0 ]]; then
   if [[ -z "${PLAYLISTS_DIR}" ]]; then
     PLAYLISTS_DIR="$(medusa_prompt_default "Playlists directory path" "${DEFAULT_PLAYLISTS_DIR}")"
   fi
-  if [[ -z "${PORT}" ]]; then
-    PORT="$(medusa_prompt_default "Navidrome host port" "${DEFAULT_PORT}")"
-  fi
-  if [[ -z "${PUID}" ]]; then
-    PUID="$(medusa_prompt_default "PUID" "${DEFAULT_PUID}")"
-  fi
-  if [[ -z "${PGID}" ]]; then
-    PGID="$(medusa_prompt_default "PGID" "${DEFAULT_PGID}")"
-  fi
   if [[ -z "${ENABLE_FUNNEL}" ]]; then
-    if medusa_prompt_yes_no "Expose Navidrome via Tailscale Funnel?" "n"; then
+    if medusa_prompt_yes_no "Expose Navidrome via Tailscale Funnel?" "y"; then
       ENABLE_FUNNEL="yes"
     else
       ENABLE_FUNNEL="no"
@@ -143,7 +134,8 @@ medusa_write_env "${SCRIPT_DIR}/.env" "${PUID}" "${PGID}" "${PORT}" "${BIND_IP}"
 echo "Wrote ${SCRIPT_DIR}/.env"
 
 if [[ "${SKIP_UP}" -eq 0 ]]; then
-  docker compose --project-directory "${SCRIPT_DIR}" -f "${SCRIPT_DIR}/docker-compose.yml" up -d
+  medusa_ensure_docker_running
+  "${MEDUSA_DOCKER_COMPOSE_CMD[@]}" --project-directory "${SCRIPT_DIR}" -f "${SCRIPT_DIR}/docker-compose.yml" up -d
   if [[ "${ENABLE_FUNNEL}" == "yes" ]]; then
     if command -v tailscale >/dev/null 2>&1; then
       tailscale funnel --bg "${PORT}" || echo "Warning: tailscale funnel failed; configure manually with: tailscale funnel --bg ${PORT}" >&2

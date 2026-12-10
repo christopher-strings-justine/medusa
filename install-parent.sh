@@ -98,9 +98,6 @@ if [[ "${NON_INTERACTIVE}" -eq 0 ]]; then
   if [[ -z "${PLAYLISTS_DIR}" ]]; then
     PLAYLISTS_DIR="$(medusa_prompt_default "Playlists directory path" "${DEFAULT_PLAYLISTS_DIR}")"
   fi
-  if [[ -z "${PORT}" ]]; then
-    PORT="$(medusa_prompt_default "Navidrome host port" "${DEFAULT_PORT}")"
-  fi
 fi
 
 MUSIC_DIR="$(medusa_normalize_path "${MUSIC_DIR:-${DEFAULT_MUSIC_DIR}}")"

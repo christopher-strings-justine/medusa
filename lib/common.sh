@@ -51,7 +51,7 @@ medusa_prompt_default() {
   local prompt="$1"
   local default="$2"
   local answer=""
-  printf '%s [%s]: ' "${prompt}" "${default}" >&2
+  printf '%s [default: %s]: ' "${prompt}" "${default}" >&2
   if ! IFS= read -r answer; then
     answer=""
   fi
@@ -64,13 +64,10 @@ medusa_prompt_default() {
 
 medusa_prompt_yes_no() {
   local prompt="$1"
-  local default="${2:-n}"
-  local hint="y/N"
-  if [[ "${default,,}" == "y" ]]; then
-    hint="Y/n"
-  fi
+  local default="${2:-y}"
+  local hint="Y/n"
   local answer=""
-  printf '%s (%s): ' "${prompt}" "${hint}" >&2
+  printf '%s [%s]: ' "${prompt}" "${hint}" >&2
   if ! IFS= read -r answer; then
     answer=""
   fi
@@ -79,6 +76,49 @@ medusa_prompt_yes_no() {
     y|yes) return 0 ;;
     *) return 1 ;;
   esac
+}
+
+MEDUSA_DOCKER_COMPOSE_CMD=(docker compose)
+
+medusa_ensure_docker_running() {
+  if ! command -v docker >/dev/null 2>&1; then
+    echo "Docker not found. Attempting to install Docker & Docker Compose..."
+    if command -v apt-get >/dev/null 2>&1; then
+      sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 || sudo apt-get install -y docker.io docker-compose-plugin
+    elif command -v pacman >/dev/null 2>&1; then
+      sudo pacman -Sy --noconfirm docker docker-compose
+    elif command -v dnf >/dev/null 2>&1; then
+      sudo dnf install -y docker docker-compose-plugin
+    elif command -v zypper >/dev/null 2>&1; then
+      sudo zypper install -y docker docker-compose
+    else
+      medusa_die "Unsupported package manager. Please install Docker and Docker Compose manually."
+    fi
+  fi
+
+  if ! docker info >/dev/null 2>&1; then
+    if [[ ! -S /var/run/docker.sock ]]; then
+      echo "Docker daemon is not running. Starting docker service..."
+      if command -v systemctl >/dev/null 2>&1; then
+        sudo systemctl enable --now docker
+      elif command -v service >/dev/null 2>&1; then
+        sudo service docker start
+      fi
+      for _ in 1 2 3 4 5; do
+        [[ -S /var/run/docker.sock ]] && break
+        sleep 1
+      done
+    fi
+  fi
+
+  if docker info >/dev/null 2>&1; then
+    MEDUSA_DOCKER_COMPOSE_CMD=(docker compose)
+  elif sudo docker info >/dev/null 2>&1; then
+    MEDUSA_DOCKER_COMPOSE_CMD=(sudo docker compose)
+    echo "Note: Using 'sudo docker compose' (run 'sudo usermod -aG docker \$USER' for rootless access)."
+  else
+    medusa_die "Docker daemon is not reachable at /var/run/docker.sock."
+  fi
 }
 
 medusa_escape_dq() {
