@@ -136,7 +136,7 @@ medusa_validate_uint "${PUID}" "PUID"
 medusa_validate_uint "${PGID}" "PGID"
 medusa_validate_ip "${BIND_IP}"
 
-medusa_ensure_dirs "${SCRIPT_DIR}" "${MUSIC_DIR}" "${PLAYLISTS_DIR}"
+medusa_ensure_dirs "${SCRIPT_DIR}" "${MUSIC_DIR}" "${PLAYLISTS_DIR}" "${NON_INTERACTIVE}"
 medusa_write_env "${SCRIPT_DIR}/.env" "${PUID}" "${PGID}" "${PORT}" "${BIND_IP}" "${MUSIC_DIR}" "${PLAYLISTS_DIR}"
 
 echo "Wrote ${SCRIPT_DIR}/.env"
@@ -144,6 +144,7 @@ echo "Wrote ${SCRIPT_DIR}/.env"
 if [[ "${SKIP_UP}" -eq 0 ]]; then
   medusa_ensure_docker_running
   "${MEDUSA_DOCKER_COMPOSE_CMD[@]}" --project-directory "${SCRIPT_DIR}" -f "${SCRIPT_DIR}/docker-compose.yml" up -d
+  echo "medusa (Navidrome) is running: http://localhost:${PORT}/app/#/settings"
   if [[ "${ENABLE_FUNNEL}" == "yes" ]]; then
     if command -v tailscale >/dev/null 2>&1; then
       tailscale funnel --bg "${PORT}" || echo "Warning: tailscale funnel failed; configure manually with: tailscale funnel --bg ${PORT}" >&2

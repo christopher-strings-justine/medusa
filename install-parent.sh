@@ -121,7 +121,7 @@ medusa_validate_uint "${PUID}" "PUID"
 medusa_validate_uint "${PGID}" "PGID"
 medusa_validate_ip "${BIND_IP}"
 
-medusa_ensure_dirs "${SCRIPT_DIR}" "${MUSIC_DIR}" "${PLAYLISTS_DIR}"
+medusa_ensure_dirs "${SCRIPT_DIR}" "${MUSIC_DIR}" "${PLAYLISTS_DIR}" "${NON_INTERACTIVE}"
 medusa_write_env "${SCRIPT_DIR}/.env" "${PUID}" "${PGID}" "${PORT}" "${BIND_IP}" "${MUSIC_DIR}" "${PLAYLISTS_DIR}"
 
 manifest_dir="$(dirname "${OUT_MANIFEST}")"

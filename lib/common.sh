@@ -134,7 +134,29 @@ medusa_ensure_dirs() {
   local repo_root="$1"
   local music_dir="$2"
   local playlists_dir="$3"
+  local non_interactive="${4:-1}"
+
   mkdir -p -- "${repo_root}/data/navidrome" "${music_dir}" "${playlists_dir}"
+  [[ -r "${music_dir}" ]] || medusa_die "Music path '${music_dir}' is not readable."
+  [[ -r "${playlists_dir}" ]] || medusa_die "Playlists path '${playlists_dir}' is not readable."
+
+  if [[ "${non_interactive}" -eq 0 ]] && command -v findmnt >/dev/null 2>&1; then
+    local fs_target
+    fs_target="$(findmnt -T "${music_dir}" -no TARGET 2>/dev/null || true)"
+    if [[ ( "${music_dir}" == /mnt/* || "${music_dir}" == /media/* ) && "${fs_target}" == "/" ]]; then
+      if ! medusa_prompt_yes_no "Warning: '${music_dir}' is on '/' (external drive may not be mounted). Continue anyway?" "y"; then
+        medusa_die "Aborted: mount '${music_dir}' first and re-run."
+      fi
+    fi
+  fi
+
+  if command -v df >/dev/null 2>&1; then
+    local disk_info
+    disk_info="$(df -hP "${music_dir}" 2>/dev/null | awk 'NR==2 {print $2 " total, " $4 " free on " $6}' || true)"
+    if [[ -n "${disk_info}" ]]; then
+      echo "Mount reachable: ${music_dir} (${disk_info})"
+    fi
+  fi
 }
 
 medusa_write_env() {
